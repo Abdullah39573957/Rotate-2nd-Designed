@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Testimonial Carousel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #c2396b 0%, #9d5bfe 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .testimonial-section {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 80px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+            overflow: hidden;
+        }
+
+        .testimonial-card {
+            position: absolute;
+            width: 350px;
+            height: auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transform-style: preserve-3d;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+        }
+
+        /* Center card - main focus */
+        .testimonial-card.center {
+            transform: translateX(0) rotateY(0deg) scale(1);
+            z-index: 3;
+            opacity: 1;
+        }
+
+        /* Left card - 3D perspective */
+        .testimonial-card.left {
+            transform: translateX(-400px) rotateY(45deg) scale(0.85);
+            z-index: 2;
+            opacity: 0.7;
+        }
+
+        /* Right card - 3D perspective */
+        .testimonial-card.right {
+            transform: translateX(400px) rotateY(-45deg) scale(0.85);
+            z-index: 2;
+            opacity: 0.7;
+        }
+
+        /* Hidden cards */
+        .testimonial-card.hidden {
+            transform: translateX(0) rotateY(0deg) scale(0.5);
+            opacity: 0;
+            z-index: 1;
+        }
+
+        .profile-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+        }
+
+        .gradient-ring {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #0084ff, #9d5bfe, #0084ff);
+            animation: rotate 3s linear infinite;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .testimonial-card.center .gradient-ring {
+            opacity: 1;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .profile-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.6);
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .testimonial-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 20px;
+            font-weight: 400;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 15px;
+        }
+
+        .star {
+            color: #ffd700;
+            font-size: 1.2rem;
+        }
+
+        .testimonial-author {
+            text-align: center;
+        }
+
+        .author-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .author-title {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+        }
+
+        /* Navigation arrows */
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .nav-arrow:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .nav-arrow.prev {
+            left: 20px;
+        }
+
+        .nav-arrow.next {
+            right: 20px;
+        }
+
+        /* Progress indicators */
+        .carousel-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 50px;
+        }
+
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .indicator.active {
+            background: linear-gradient(45deg, #0084ff, #9d5bfe);
+            transform: scale(1.2);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 2rem;
+                margin-bottom: 60px;
+            }
+
+            .carousel-container {
+                height: 350px;
+            }
+
+            .testimonial-card {
+                width: 300px;
+                height: 280px;
+                padding: 25px;
+            }
+
+            .testimonial-card.left {
+                transform: translateX(-250px) rotateY(35deg) scale(0.7);
+            }
+
+            .testimonial-card.right {
+                transform: translateX(250px) rotateY(-35deg) scale(0.7);
+            }
+
+            .testimonial-text {
+                font-size: 0.9rem;
+            }
+
+            .nav-arrow {
+                width: 40px;
+                height: 40px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .testimonial-card {
+                width: 280px;
+                height: 260px;
+                padding: 20px;
+            }
+
+            .testimonial-card.left,
+            .testimonial-card.right {
+                opacity: 0.3;
+                transform: translateX(-150px) rotateY(25deg) scale(0.6);
+            }
+
+            .testimonial-card.right {
+                transform: translateX(150px) rotateY(-25deg) scale(0.6);
+            }
+
+            .carousel-container {
+                height: 300px;
+            }
+
+            .nav-arrow {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="testimonial-section">
+        <h2 class="section-title">A Word From Our Customers</h2>
+        
+        <div class="carousel-container" id="carousel">
+            <!-- Navigation arrows -->
+            <div class="nav-arrow prev" id="prevBtn">‹</div>
+            <div class="nav-arrow next" id="nextBtn">›</div>
+            
+            <!-- Testimonials will be dynamically generated here -->
+        </div>
+
+        <div class="carousel-indicators" id="indicators">
+            <!-- Indicators will be dynamically generated here -->
+        </div>
+    </section>
+
+    <script>
+        // Testimonial data - easily customizable
+        const testimonials = [
+            {
+                name: "Kiara Clifton",
+                title: "Marketing Director",
+                image: "https://images.unsplash.com/photo-1493612276216-ee3925520721?q=80&w=464&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+                text: "Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore magnam aliquam quaerat voluptatem."
+            },
+            {
+                name: "Annabelle Collins",
+                title: "Creative Director",
+                image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
+                text: "Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias consequatur aut perferendis doloribus asperiores repellat."
+            },
+            {
+                name: "Jacob Arthur",
+                title: "CEO & Founder",
+                image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
+                text: "Omnis dolor repellendus. Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint et molestiae non recusandae."
+            },
+            {
+                name: "Sarah Johnson",
+                title: "Product Manager",
+                image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&h=150&fit=crop&crop=face",
+                text: "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti quos dolores et quas molestias excepturi sint occaecati."
+            },
+            {
+                name: "Michael Chen",
+                title: "Tech Lead",
+                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+                text: "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis."
+            },
+            {
+                name: "Emily Rodriguez",
+                title: "Brand Strategist",
+                image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=150&h=150&fit=crop&crop=face",
+                text: "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt."
+            },
+            {
+                name: "David Wilson",
+                title: "Operations Director",
+                image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face",
+                text: "Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam, nisi ut aliquid ex ea commodi consequatur aspernatur aut odit aut fugit."
+            }
+        ];
+
+        let currentIndex = 0;
+        let autoRotateInterval;
+
+        // Initialize carousel
+        function initCarousel() {
+            const carousel = document.getElementById('carousel');
+            const indicators = document.getElementById('indicators');
+
+            // Generate testimonial cards
+            testimonials.forEach((testimonial, index) => {
+                const card = document.createElement('div');
+                card.className = 'testimonial-card';
+                card.innerHTML = `
+                    <div class="profile-container">
+                        <div class="gradient-ring"></div>
+                        <img src="${testimonial.image}" alt="${testimonial.name}" class="profile-image">
+                    </div>
+                    <p class="testimonial-text">"${testimonial.text}"</p>                   
+                    <div class="testimonial-author">
+                        <div class="author-name">${testimonial.name}</div>
+                        <div class="author-title">${testimonial.title}</div>
+                    </div>
+                `;
+                carousel.appendChild(card);
+
+                // Generate indicators
+                const indicator = document.createElement('div');
+                indicator.className = 'indicator';
+                indicator.addEventListener('click', () => goToSlide(index));
+                indicators.appendChild(indicator);
+            });
+
+            // Add navigation event listeners
+            document.getElementById('prevBtn').addEventListener('click', prevSlide);
+            document.getElementById('nextBtn').addEventListener('click', nextSlide);
+
+            updateCarousel();
+            startAutoRotate();
+        }
+
+        // Update carousel positions and classes
+        function updateCarousel() {
+            const cards = document.querySelectorAll('.testimonial-card');
+            const indicators = document.querySelectorAll('.indicator');
+            const totalCards = cards.length;
+
+            cards.forEach((card, index) => {
+                // Remove all position classes
+                card.className = 'testimonial-card';
+                
+                // Calculate relative position
+                const relativeIndex = (index - currentIndex + totalCards) % totalCards;
+                
+                if (relativeIndex === 0) {
+                    // Center card
+                    card.classList.add('center');
+                } else if (relativeIndex === totalCards - 1) {
+                    // Left card (previous)
+                    card.classList.add('left');
+                } else if (relativeIndex === 1) {
+                    // Right card (next)
+                    card.classList.add('right');
+                } else {
+                    // Hidden cards
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Update indicators
+            indicators.forEach((indicator, index) => {
+                indicator.classList.toggle('active', index === currentIndex);
+            });
+        }
+
+        // Go to specific slide
+        function goToSlide(index) {
+            currentIndex = index;
+            updateCarousel();
+            resetAutoRotate();
+        }
+
+        // Next slide
+        function nextSlide() {
+            currentIndex = (currentIndex + 1) % testimonials.length;
+            updateCarousel();
+            resetAutoRotate();
+        }
+
+        // Previous slide
+        function prevSlide() {
+            currentIndex = (currentIndex - 1 + testimonials.length) % testimonials.length;
+            updateCarousel();
+            resetAutoRotate();
+        }
+
+        // Start auto rotation
+        function startAutoRotate() {
+            autoRotateInterval = setInterval(nextSlide, 4000);
+        }
+
+        // Reset auto rotation
+        function resetAutoRotate() {
+            clearInterval(autoRotateInterval);
+            startAutoRotate();
+        }
+
+        // Pause on hover
+        function setupHoverControls() {
+            const carousel = document.getElementById('carousel');
+            carousel.addEventListener('mouseenter', () => clearInterval(autoRotateInterval));
+            carousel.addEventListener('mouseleave', startAutoRotate);
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initCarousel();
+            setupHoverControls();
+        });
+
+        // Handle visibility change to pause/resume when tab is not active
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                clearInterval(autoRotateInterval);
+            } else {
+                startAutoRotate();
+            }
+        });
+    </script>
+</body>
+</html>
